@@ -70,7 +70,7 @@ Send-to-Kindle email (goes to the Amazon library, not to KOReader).
 
 ```
 Claude chat ──"send to Kindle"──┐
-Mac Finder ── drag ────────────┼──► Google Drive: Kindle/ ──rclone copy──► /mnt/us/documents/Downloads/Drive/ ──► KOReader
+Mac Finder ── drag ────────────┼──► Google Drive: Kindle/ ──rclone copy──► /mnt/us/documents/downloads/ ──► KOReader
 Phone ── Share → Drive ─────────┘
 ```
 
@@ -91,7 +91,7 @@ Phone ── Share → Drive ─────────┘
 
 - Command:
   ```
-  rclone copy gdrive:Kindle /mnt/us/documents/Downloads/Drive \
+  rclone copy gdrive:Kindle /mnt/us/documents/downloads \
     --config <conf> --drive-export-formats epub,pdf \
     --log-file <log> --log-level INFO --stats-one-line
   ```
@@ -105,7 +105,7 @@ Phone ── Share → Drive ─────────┘
 - After the sync: count new files from the rclone log, show "N new documents" for some seconds, and
   refresh the file browser if it is open. On failure: show a short message and keep the log.
 - Menu items: "Sync now", "Show last log".
-- Settings: remote path (default `gdrive:Kindle`), local folder (default `/mnt/us/documents/Downloads/Drive`).
+- Settings: remote path (default `gdrive:Kindle`), local folder (default `/mnt/us/documents/downloads`).
 
 ### Part 3 — Claude skill "send to Kindle"
 

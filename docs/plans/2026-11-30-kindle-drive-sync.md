@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** One tap in KOReader copies the Google Drive folder `Kindle` to `/mnt/us/documents/Downloads/Drive`; Claude puts documents into that folder when the owner says "send to Kindle".
+**Goal:** One tap in KOReader copies the Google Drive folder `Kindle` to `/mnt/us/documents/downloads`; Claude puts documents into that folder when the owner says "send to Kindle".
 
 **Architecture:** A KOReader plugin runs the `rclone` binary in a subprocess on demand (no background process). Pure logic (command, log parsing, messages) is in one Lua module with tests that run on the Mac. A Claude skill writes a JavaScript-free HTML file to Drive with the Google Drive connector. A setup kit on the Mac copies rclone, its config and the plugin to the Kindle over SSH (port 2222).
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Device: Kindle Paperwhite 3, firmware 5.16.2.1.1, jailbroken, KOReader installed. No USB.
-- Remote: `gdrive:Kindle`. Local folder: `/mnt/us/documents/Downloads/Drive`.
+- Remote: `gdrive:Kindle`. Local folder: `/mnt/us/documents/downloads`.
 - Kit folder on the Kindle: `/mnt/us/extensions/drivesync/` with `bin/rclone`, `rclone.conf`, `cacert.pem`, `last.log`.
 - Plugin folder on the Kindle: `/mnt/us/koreader/plugins/drivesync.koplugin/`.
 - rclone remote: name `gdrive`, type `drive`, `scope = drive.readonly`.
@@ -79,7 +79,7 @@ on 2026-11-30: armv7l, firmware 5.16.2.1.1, clock correct, `/mnt/us` is `fuse.fs
   - `synclogic.DEFAULTS` — table with the Global Constraints paths.
 
 - [ ] **Step 1: Write the failing tests** (plain `assert`, no framework):
-  - `build_command` with `dest = "/mnt/us/documents/Downloads/Drive"` and `remote = "gdrive:Kindle"` contains `copy 'gdrive:Kindle' '/mnt/us/documents/Downloads/Drive'`, contains `--drive-export-formats epub,pdf`, starts with `SSL_CERT_FILE='`, and does not contain ` sync `.
+  - `build_command` with `dest = "/mnt/us/documents/downloads"` and `remote = "gdrive:Kindle"` contains `copy 'gdrive:Kindle' '/mnt/us/documents/downloads'`, contains `--drive-export-formats epub,pdf`, starts with `SSL_CERT_FILE='`, and does not contain ` sync `.
   - `build_command` with `dest = "/mnt/us/it's here"` contains `'/mnt/us/it'\''s here'`.
   - `count_changes` on a log with two `INFO  : 2026-11-30 Çalışma notları.html: Copied (new)` style lines and one `: Copied (replaced existing)` returns `{new=2, updated=1}`; on `""` returns `{new=0, updated=0}`.
   - `summary(0, <2 new>)` == `"2 new documents"`; `summary(0, <1 new>)` == `"1 new document"`; `summary(0, <1 new, 1 updated>)` == `"1 new document, 1 updated"`; `summary(0, "")` == `"No new documents"`.
@@ -112,7 +112,7 @@ on 2026-11-30: armv7l, firmware 5.16.2.1.1, clock correct, `/mnt/us` is `fuse.fs
 - [ ] **Step 2: Unit tests still pass.** `luajit drivesync/test/test_synclogic.lua` → `all tests passed`.
 - [ ] **Step 3: Install on the Kindle.** `sh drivesync/setup/prepare.sh && sh drivesync/setup/install.sh`, then restart KOReader.
 - [ ] **Step 4: Device checks** (each expected result must hold):
-  - Tools → Drive sync → Sync now, with the test file in Drive → "1 new document"; the file is in `Downloads/Drive` and opens.
+  - Tools → Drive sync → Sync now, with the test file in Drive → "1 new document"; the file is in `downloads` and opens.
   - Sync now again → "No new documents".
   - Wi-Fi off, Sync now → KOReader asks to turn Wi-Fi on, then syncs.
   - Tap Sync now twice fast → "Sync already running".
