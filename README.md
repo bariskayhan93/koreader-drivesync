@@ -18,21 +18,40 @@ folder arrive as EPUB.
 You need: a jailbroken Kindle with KOReader and SSH (this repo's host name is `kindle`, port 2222,
 in `~/.ssh/config`), and `brew`.
 
-1. Install rclone on the Mac: `brew install rclone`
-2. Log in to Google. A browser opens; allow access. The access is read-only.
+The Kindle reads Drive as a **Google service account**: a robot account in your own Google Cloud
+project. You share only the folder `Kindle` with it, as Viewer. It can not see the rest of your Drive.
+No third-party app gets access, and there is no login that expires.
+
+1. Install the tools: `brew install --cask gcloud-cli`, then log in: `gcloud auth login`
+2. In Google Drive, make a folder named `Kindle` in "My Drive". Copy its id from the address
+   (`drive.google.com/drive/folders/<id>`) and save it:
    ```
-   rclone config create gdrive drive scope drive.readonly
+   mkdir -p ~/.config/drivesync && echo <id> > ~/.config/drivesync/folder_id
    ```
-3. In Google Drive, make a folder named `Kindle` in "My Drive".
-4. Stage and copy everything to the Kindle:
+3. Make the project, the service account and its key:
+   ```
+   P=kindle-sync-$RANDOM
+   gcloud projects create $P
+   gcloud services enable drive.googleapis.com --project $P
+   gcloud iam service-accounts create kindle-reader --project $P --display-name "Kindle reader"
+   gcloud iam service-accounts keys create ~/.config/drivesync/sa.json \
+     --iam-account kindle-reader@$P.iam.gserviceaccount.com
+   chmod 600 ~/.config/drivesync/sa.json
+   ```
+4. In Google Drive, share the folder `Kindle` with `kindle-reader@<project>.iam.gserviceaccount.com`
+   as **Viewer** (turn off "Notify people").
+5. Stage and copy everything to the Kindle:
    ```
    sh drivesync/setup/prepare.sh
    sh drivesync/setup/install.sh
    ```
    `install.sh` prints `rclone v...` from the Kindle when it works.
-5. Restart KOReader (top menu → Exit → Restart KOReader).
-6. Check: put a file into Drive `Kindle`, then on the Kindle tap Tools → Drive sync → Sync now.
+6. Restart KOReader (top menu → Exit → Restart KOReader).
+7. Check: put a file into Drive `Kindle`, then on the Kindle tap Tools → Drive sync → Sync now.
    You see "1 new document".
+
+To revoke the access: delete the key in Google Cloud Console → IAM → Service accounts, or stop
+sharing the folder.
 
 Without SSH, run the same `tar` copy with any other way to reach `/mnt/us`.
 
@@ -41,7 +60,8 @@ Without SSH, run the same `tar` copy with any other way to reach `/mnt/us`.
 | Path | What |
 |---|---|
 | `/mnt/us/extensions/drivesync/bin/rclone` | rclone for linux-arm-v7 (about 80 MB) |
-| `/mnt/us/extensions/drivesync/rclone.conf` | your Google login. rclone writes the refreshed token back here |
+| `/mnt/us/extensions/drivesync/sa.json` | the service account key (reads only the folder `Kindle`) |
+| `/mnt/us/extensions/drivesync/rclone.conf` | remote `gdrive:` = the folder `Kindle`, read-only |
 | `/mnt/us/extensions/drivesync/cacert.pem` | certificates for HTTPS |
 | `/mnt/us/extensions/drivesync/last.log` | the log of the last sync (Tools → Drive sync → Show last log) |
 | `/mnt/us/koreader/plugins/drivesync.koplugin/` | the plugin |
@@ -55,3 +75,15 @@ To use other folders, set `drivesync_remote` and `drivesync_dest` in
 sh drivesync/test/install_test.sh
 luajit drivesync/test/test_synclogic.lua
 ```
+
+## The Claude skill "send to Kindle"
+
+`drivesync/skill/send-to-kindle/SKILL.md` makes Claude write the current artifact as one plain HTML file
+(no JavaScript; charts become tables) into Drive `Kindle`. Claude needs the Google Drive connector.
+
+- Claude Code (Mac): `ln -s "$PWD/drivesync/skill/send-to-kindle" ~/.claude/skills/send-to-kindle`
+- claude.ai and the phone app: `cd drivesync/skill && zip -r send-to-kindle.zip send-to-kindle`, then
+  upload the zip in claude.ai → Settings → Capabilities → Skills. The phone app uses the same skills.
+
+Tested 2026-11-30: the Drive connector's `create_file` with `contentMimeType: text/html` and
+`disableConversionToGoogleType: true` keeps a plain `text/html` file (not a Google Doc).

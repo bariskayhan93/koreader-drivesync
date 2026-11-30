@@ -33,7 +33,7 @@ local NEW2 = "2026/11/30 13:00:02 INFO  : report.pdf: Copied (new)\n"
 local UPD1 = "2026/11/30 13:00:03 INFO  : plan.epub: Copied (replaced existing)\n"
 
 test("DEFAULTS has the paths of the spec", function()
-    eq(S.DEFAULTS.remote, "gdrive:Kindle")
+    eq(S.DEFAULTS.remote, "gdrive:")
     eq(S.DEFAULTS.dest, "/mnt/us/documents/Downloads/Drive")
     eq(S.DEFAULTS.rclone, "/mnt/us/extensions/drivesync/bin/rclone")
     eq(S.DEFAULTS.config, "/mnt/us/extensions/drivesync/rclone.conf")

@@ -9,7 +9,7 @@ M.DEFAULTS = {
     config = KIT .. "/rclone.conf",
     cacert = KIT .. "/cacert.pem",
     log    = KIT .. "/last.log",
-    remote = "gdrive:Kindle",
+    remote = "gdrive:",
     dest   = "/mnt/us/documents/Downloads/Drive",
 }
 
