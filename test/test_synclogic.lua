@@ -1,0 +1,99 @@
+-- test_synclogic.lua - tests for drivesync.koplugin/synclogic.lua (no KOReader needed).
+-- run from the repo root:  luajit drivesync/test/test_synclogic.lua
+package.path = "drivesync/drivesync.koplugin/?.lua;" .. package.path
+local S = require("synclogic")
+
+local failed = 0
+local function test(name, fn)
+    local ok, err = pcall(fn)
+    if ok then print("ok   - " .. name) else print("FAIL - " .. name .. ": " .. tostring(err)); failed = failed + 1 end
+end
+local function eq(got, want)
+    if got ~= want then error(string.format("got %q, want %q", tostring(got), tostring(want)), 2) end
+end
+local function has(s, part)
+    if not s:find(part, 1, true) then error(string.format("%q does not contain %q", s, part), 2) end
+end
+
+local function opts(over)
+    local o = {
+        rclone = "/mnt/us/extensions/drivesync/bin/rclone",
+        config = "/mnt/us/extensions/drivesync/rclone.conf",
+        cacert = "/mnt/us/extensions/drivesync/cacert.pem",
+        remote = "gdrive:Kindle",
+        dest   = "/mnt/us/documents/Work",
+        log    = "/mnt/us/extensions/drivesync/last.log",
+    }
+    for k, v in pairs(over or {}) do o[k] = v end
+    return o
+end
+
+local NEW1 = "2026/11/30 13:00:01 INFO  : 2026-11-30 Çalışma notları.html: Copied (new)\n"
+local NEW2 = "2026/11/30 13:00:02 INFO  : report.pdf: Copied (new)\n"
+local UPD1 = "2026/11/30 13:00:03 INFO  : plan.epub: Copied (replaced existing)\n"
+
+test("DEFAULTS has the paths of the spec", function()
+    eq(S.DEFAULTS.remote, "gdrive:Kindle")
+    eq(S.DEFAULTS.dest, "/mnt/us/documents/Work")
+    eq(S.DEFAULTS.rclone, "/mnt/us/extensions/drivesync/bin/rclone")
+    eq(S.DEFAULTS.config, "/mnt/us/extensions/drivesync/rclone.conf")
+    eq(S.DEFAULTS.cacert, "/mnt/us/extensions/drivesync/cacert.pem")
+    eq(S.DEFAULTS.log, "/mnt/us/extensions/drivesync/last.log")
+end)
+
+test("build_command copies, never syncs", function()
+    local c = S.build_command(opts())
+    has(c, "copy 'gdrive:Kindle' '/mnt/us/documents/Work'")
+    has(c, "--drive-export-formats epub,pdf")
+    has(c, "--config '/mnt/us/extensions/drivesync/rclone.conf'")
+    has(c, "--log-file '/mnt/us/extensions/drivesync/last.log'")
+    has(c, "--log-level INFO")
+    eq(c:sub(1, 15), "SSL_CERT_FILE='")
+    if c:find(" sync ", 1, true) then error("command contains ' sync '") end
+end)
+
+test("build_command quotes a path with a single quote", function()
+    has(S.build_command(opts{ dest = "/mnt/us/it's here" }), [['/mnt/us/it'\''s here']])
+end)
+
+test("count_changes counts new and updated files", function()
+    local c = S.count_changes(NEW1 .. NEW2 .. UPD1)
+    eq(c.new, 2); eq(c.updated, 1)
+end)
+
+test("count_changes on an empty log", function()
+    local c = S.count_changes("")
+    eq(c.new, 0); eq(c.updated, 0)
+end)
+
+test("summary: 2 new", function() eq(S.summary(0, NEW1 .. NEW2), "2 new documents") end)
+test("summary: 1 new", function() eq(S.summary(0, NEW1), "1 new document") end)
+test("summary: 1 new, 1 updated", function() eq(S.summary(0, NEW1 .. UPD1), "1 new document, 1 updated") end)
+test("summary: only updated", function() eq(S.summary(0, UPD1), "1 document updated") end)
+test("summary: nothing new", function() eq(S.summary(0, ""), "No new documents") end)
+
+test("summary: folder missing", function()
+    eq(S.summary(3, "ERROR : Attempt 1/3 failed with 1 errors and: directory not found\n"),
+       "No Drive folder 'Kindle'")
+end)
+
+test("summary: wrong clock", function()
+    eq(S.summary(1, "x509: certificate has expired or is not yet valid: current time 2010-01-01\n"),
+       "Sync failed: check the Kindle clock")
+end)
+
+test("summary: login expired", function()
+    eq(S.summary(1, 'oauth2: cannot fetch token: 400 Bad Request Response: {"error": "invalid_grant"}\n'),
+       "Sync failed: Google login expired — run rclone config again")
+end)
+
+test("summary: no internet", function()
+    eq(S.summary(1, "dial tcp: lookup www.googleapis.com: no such host\n"), "Sync failed: no internet")
+end)
+
+test("summary: other failure", function()
+    eq(S.summary(7, "anything else"), "Sync failed (code 7) — see last log")
+end)
+
+if failed > 0 then print(failed .. " test(s) failed"); os.exit(1) end
+print("all tests passed")
