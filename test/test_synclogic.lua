@@ -21,7 +21,7 @@ local function opts(over)
         config = "/mnt/us/extensions/drivesync/rclone.conf",
         cacert = "/mnt/us/extensions/drivesync/cacert.pem",
         remote = "gdrive:Kindle",
-        dest   = "/mnt/us/documents/Downloads/Drive",
+        dest   = "/mnt/us/documents/downloads",
         log    = "/mnt/us/extensions/drivesync/last.log",
     }
     for k, v in pairs(over or {}) do o[k] = v end
@@ -34,7 +34,7 @@ local UPD1 = "2026/11/30 13:00:03 INFO  : plan.epub: Copied (replaced existing)\
 
 test("DEFAULTS has the paths of the spec", function()
     eq(S.DEFAULTS.remote, "gdrive:")
-    eq(S.DEFAULTS.dest, "/mnt/us/documents/Downloads/Drive")
+    eq(S.DEFAULTS.dest, "/mnt/us/documents/downloads")
     eq(S.DEFAULTS.rclone, "/mnt/us/extensions/drivesync/bin/rclone")
     eq(S.DEFAULTS.config, "/mnt/us/extensions/drivesync/rclone.conf")
     eq(S.DEFAULTS.cacert, "/mnt/us/extensions/drivesync/cacert.pem")
@@ -43,7 +43,7 @@ end)
 
 test("build_command copies, never syncs", function()
     local c = S.build_command(opts())
-    has(c, "copy 'gdrive:Kindle' '/mnt/us/documents/Downloads/Drive'")
+    has(c, "copy 'gdrive:Kindle' '/mnt/us/documents/downloads'")
     has(c, "--drive-export-formats epub,pdf")
     has(c, "--config '/mnt/us/extensions/drivesync/rclone.conf'")
     has(c, "--log-file '/mnt/us/extensions/drivesync/last.log'")

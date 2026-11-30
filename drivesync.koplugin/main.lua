@@ -1,6 +1,6 @@
 --[[
 Drive sync: Tools → Drive sync → Sync now copies new files from the Google Drive folder "Kindle"
-to /mnt/us/documents/Downloads/Drive with rclone. rclone runs only during a sync; nothing runs in the background.
+to /mnt/us/documents/downloads with rclone. rclone runs only during a sync; nothing runs in the background.
 ]]
 local Dispatcher = require("dispatcher")
 local InfoMessage = require("ui/widget/infomessage")

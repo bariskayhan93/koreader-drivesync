@@ -10,7 +10,7 @@ M.DEFAULTS = {
     cacert = KIT .. "/cacert.pem",
     log    = KIT .. "/last.log",
     remote = "gdrive:",
-    dest   = "/mnt/us/documents/Downloads/Drive",
+    dest   = "/mnt/us/documents/downloads",
 }
 
 local function q(s)
