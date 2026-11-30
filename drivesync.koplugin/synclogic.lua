@@ -1,5 +1,5 @@
 -- synclogic.lua - the parts of Drive sync that do not need KOReader: the rclone command line,
--- reading its log, and the message the owner sees. Tested by drivesync/test/test_synclogic.lua.
+-- reading its log, and the message the owner sees. Tested by test/test_synclogic.lua.
 local M = {}
 
 local KIT = "/mnt/us/extensions/drivesync"

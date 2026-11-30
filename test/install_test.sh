@@ -1,10 +1,10 @@
 #!/bin/sh
-# install_test.sh - tests drivesync/setup/prepare.sh and install.sh on this computer, with no Kindle.
+# install_test.sh - tests setup/prepare.sh and install.sh on this computer, with no Kindle.
 # A fake "ssh" first in PATH ignores the host and runs the remote command here, so install.sh unpacks
 # into a temp folder that stands in for /mnt/us. prepare.sh runs with DS_OFFLINE=1 (no downloads).
-# Needs: sh, tar.   run:  sh drivesync/test/install_test.sh
+# Needs: sh, tar.   run:  sh test/install_test.sh
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d /tmp/ds-install.XXXXXX)
 trap 'rm -rf "$T"; exit $RC' EXIT
 RC=1
@@ -26,27 +26,27 @@ FOLDER=test-folder-id
 
 # 1) prepare.sh refuses a key that is not a service account key, and a missing folder id
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/user.json" DS_FOLDER_ID=$FOLDER \
-  sh "$ROOT/drivesync/setup/prepare.sh" >"$T/bad.log" 2>&1
+  sh "$ROOT/setup/prepare.sh" >"$T/bad.log" 2>&1
 check "prepare.sh refuses a key that is not a service account" '[ $? -ne 0 ] && grep -q "service account" "$T/bad.log"'
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID= \
-  sh "$ROOT/drivesync/setup/prepare.sh" >"$T/bad2.log" 2>&1
+  sh "$ROOT/setup/prepare.sh" >"$T/bad2.log" 2>&1
 check "prepare.sh refuses an empty folder id" '[ $? -ne 0 ] && grep -q "DS_FOLDER_ID" "$T/bad2.log"'
 
 # 1b) prepare.sh refuses an rclone zip with a wrong checksum
 DS_RCLONE_SHA256=0000000000000000000000000000000000000000000000000000000000000000 \
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \
-  sh "$ROOT/drivesync/setup/prepare.sh" >"$T/bad3.log" 2>&1
+  sh "$ROOT/setup/prepare.sh" >"$T/bad3.log" 2>&1
 check "prepare.sh refuses an rclone zip with a wrong checksum" '[ $? -ne 0 ] && grep -q "checksum" "$T/bad3.log"'
-check "prepare.sh pins rclone v1.76.0 and its checksum" 'grep -q "^RCLONE_VERSION=v1.76.0$" "$ROOT/drivesync/setup/prepare.sh" && grep -q "090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885" "$ROOT/drivesync/setup/prepare.sh"'
+check "prepare.sh pins rclone v1.76.0 and its checksum" 'grep -q "^RCLONE_VERSION=v1.76.0$" "$ROOT/setup/prepare.sh" && grep -q "090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885" "$ROOT/setup/prepare.sh"'
 
 # 2) prepare.sh stages the Kindle layout
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \
-  sh "$ROOT/drivesync/setup/prepare.sh" >"$T/prep.log" 2>&1
+  sh "$ROOT/setup/prepare.sh" >"$T/prep.log" 2>&1
 check "prepare.sh succeeds with a service account key" '[ $? -eq 0 ]'
 
 # 3) install.sh copies it to the Kindle (here: $T/us) and the binary runs
 PATH="$T/bin:$PATH" KINDLE=fake DS_ROOT="$T/us" DS_OUT="$T/out" \
-  sh "$ROOT/drivesync/setup/install.sh" >"$T/inst.log" 2>&1
+  sh "$ROOT/setup/install.sh" >"$T/inst.log" 2>&1
 check "install.sh succeeds" '[ $? -eq 0 ]'
 K="$T/us/extensions/drivesync"
 check "rclone runs from the kit"      '"$K/bin/rclone" version 2>/dev/null | grep -q "rclone v"'

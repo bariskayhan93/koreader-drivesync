@@ -1,6 +1,6 @@
 -- test_synclogic.lua - tests for drivesync.koplugin/synclogic.lua (no KOReader needed).
--- run from the repo root:  luajit drivesync/test/test_synclogic.lua
-package.path = "drivesync/drivesync.koplugin/?.lua;" .. package.path
+-- run from the repo root:  luajit test/test_synclogic.lua
+package.path = "drivesync.koplugin/?.lua;" .. package.path
 local S = require("synclogic")
 
 local failed = 0

@@ -15,7 +15,7 @@ folder arrive as EPUB.
 
 ## Setup (one time, from the Mac)
 
-You need: a jailbroken Kindle with KOReader and SSH (this repo's host name is `kindle`, port 2222,
+You need: a jailbroken Kindle with KOReader and SSH (here the host name is `kindle`, port 2222,
 in `~/.ssh/config`), and `brew`.
 
 The Kindle reads Drive as a **Google service account**: a robot account in your own Google Cloud
@@ -42,8 +42,8 @@ No third-party app gets access, and there is no login that expires.
    as **Viewer** (turn off "Notify people").
 5. Stage and copy everything to the Kindle:
    ```
-   sh drivesync/setup/prepare.sh
-   sh drivesync/setup/install.sh
+   sh setup/prepare.sh
+   sh setup/install.sh
    ```
    `install.sh` prints `rclone v...` from the Kindle when it works.
 6. Restart KOReader (top menu → Exit → Restart KOReader).
@@ -80,17 +80,17 @@ To use other folders, set `drivesync_remote` and `drivesync_dest` in
 ## Tests (on the Mac)
 
 ```
-sh drivesync/test/install_test.sh
-luajit drivesync/test/test_synclogic.lua
+sh test/install_test.sh
+luajit test/test_synclogic.lua
 ```
 
 ## The Claude skill "send to Kindle"
 
-`drivesync/skill/send-to-kindle/SKILL.md` makes Claude write the current artifact as one plain HTML file
+`skill/send-to-kindle/SKILL.md` makes Claude write the current artifact as one plain HTML file
 (no JavaScript; charts become tables) into Drive `Kindle`. Claude needs the Google Drive connector.
 
-- Claude Code (Mac): `ln -s "$PWD/drivesync/skill/send-to-kindle" ~/.claude/skills/send-to-kindle`
-- claude.ai and the phone app: `cd drivesync/skill && zip -r send-to-kindle.zip send-to-kindle`, then
+- Claude Code (Mac): `ln -s "$PWD/skill/send-to-kindle" ~/.claude/skills/send-to-kindle`
+- claude.ai and the phone app: `cd skill && zip -r send-to-kindle.zip send-to-kindle`, then
   upload the zip in claude.ai → Settings → Capabilities → Skills. The phone app uses the same skills.
 
 Tested 2026-11-30: the Drive connector's `create_file` with `contentMimeType: text/html` and

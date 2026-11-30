@@ -1,5 +1,5 @@
 #!/bin/sh
-# prepare.sh - stages everything the Kindle needs in drivesync/setup/out/, laid out as under /mnt/us:
+# prepare.sh - stages everything the Kindle needs in setup/out/, laid out as under /mnt/us:
 #   extensions/drivesync/bin/rclone      rclone for linux-arm-v7 (downloaded)
 #   extensions/drivesync/cacert.pem      Mozilla CA bundle (downloaded; the Kindle's own one may be old)
 #   extensions/drivesync/sa.json         the Google service account key (it can read only the shared folder)
@@ -18,7 +18,7 @@ OUT=${DS_OUT:-$HERE/out}
 CACHE=${DS_CACHE:-$HERE/out-cache}
 
 if ! grep -q '"type": *"service_account"' "$KEY" 2>/dev/null; then
-  echo "$KEY is not a Google service account key. See drivesync/README.md, Setup." >&2
+  echo "$KEY is not a Google service account key. See README.md, Setup." >&2
   exit 1
 fi
 if [ -z "$FOLDER" ]; then

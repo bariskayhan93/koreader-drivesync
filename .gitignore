@@ -1,0 +1,6 @@
+setup/out/
+setup/out-cache/
+rclone.conf
+sa.json
+.superpowers/
+.DS_Store
