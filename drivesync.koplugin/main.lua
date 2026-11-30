@@ -96,7 +96,6 @@ function DriveSync:runSync()
         local ok, err = pcall(function()
             local log = io.open(o.log, "w")     -- --log-file appends: start each sync with an empty log
             if log then log:close() end
-            os.execute("mkdir -p " .. "'" .. o.dest:gsub("'", [['\'']]) .. "'")
             local cmd = S.build_command(o)
             logger.info("drivesync:", cmd)
             local completed, result = Trapper:dismissableRunInSubprocess(function()
