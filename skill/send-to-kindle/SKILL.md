@@ -35,9 +35,12 @@ reader. Do not copy the artifact's source.
 
 1. Find the folder: `search_files` with
    `title = 'Kindle' and mimeType = 'application/vnd.google-apps.folder' and parentId = 'root'`.
-   If it does not exist, create it in `root` with `contentMimeType: application/vnd.google-apps.folder`.
+   If it does not exist, **stop**. Do not create it: a new folder is not shared with the Kindle's
+   service account, so the Kindle would never get the file. Tell the user to follow
+   `drivesync/README.md`, Setup steps 2 and 4 (make the folder, share it with `kindle-reader`).
 2. `create_file` with:
-   - `title`: `YYYY-MM-DD <short title>.html` (today's date; a title of 2–6 words; no `/` or `:`)
+   - `title`: `YYYY-MM-DD <short title>.html` (today's date; a title of 2–6 words; none of
+     `/ \ : ? " * < > |`, because the Kindle's FAT storage refuses them)
    - `parentId`: the folder id
    - `contentMimeType`: `text/html`
    - `disableConversionToGoogleType`: `true` (else Drive makes a Google Doc; that still syncs as EPUB,

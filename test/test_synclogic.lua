@@ -48,7 +48,12 @@ test("build_command copies, never syncs", function()
     has(c, "--config '/mnt/us/extensions/drivesync/rclone.conf'")
     has(c, "--log-file '/mnt/us/extensions/drivesync/last.log'")
     has(c, "--log-level INFO")
+    -- /mnt/us is FAT: names with ? " * < > | \\ : must be encoded, or each sync fails
+    has(c, "--local-encoding Slash,LtGt,DoubleQuote,Colon,Question,Asterisk,Pipe,BackSlash,Ctl,RightSpace,RightPeriod,InvalidUtf8,Dot")
     eq(c:sub(1, 15), "SSL_CERT_FILE='")
+    -- light on the Kindle: low CPU priority, small Go heap, one file at a time
+    has(c, "GOGC=50 nice -n 10 '/mnt/us/extensions/drivesync/bin/rclone' copy")
+    has(c, "--transfers 1 --checkers 2")
     if c:find(" sync ", 1, true) then error("command contains ' sync '") end
 end)
 
@@ -74,7 +79,12 @@ test("summary: nothing new", function() eq(S.summary(0, ""), "No new documents")
 
 test("summary: folder missing", function()
     eq(S.summary(3, "ERROR : Attempt 1/3 failed with 1 errors and: directory not found\n"),
-       "No Drive folder 'Kindle'")
+       "No Drive folder 'Kindle' — check that it is shared with kindle-reader")
+end)
+
+test("summary: folder not shared or deleted (404 with root_folder_id)", function()
+    eq(S.summary(1, "NOTICE: Failed to copy: couldn't list directory: googleapi: Error 404: File not found: ., notFound\n"),
+       "No Drive folder 'Kindle' — check that it is shared with kindle-reader")
 end)
 
 test("summary: wrong clock", function()
@@ -82,9 +92,9 @@ test("summary: wrong clock", function()
        "Sync failed: check the Kindle clock")
 end)
 
-test("summary: login expired", function()
-    eq(S.summary(1, 'oauth2: cannot fetch token: 400 Bad Request Response: {"error": "invalid_grant"}\n'),
-       "Sync failed: Google login expired — run rclone config again")
+test("summary: key revoked or clock off by minutes", function()
+    eq(S.summary(1, 'oauth2: cannot fetch token: 400 Bad Request Response: {"error": "invalid_grant", "error_description": "Invalid JWT Signature."}\n'),
+       "Sync failed: Drive key not accepted — check the Kindle clock, or make a new key")
 end)
 
 test("summary: no internet", function()
@@ -106,7 +116,7 @@ test("exit_code: killed by a signal is a failure", function()
 end)
 
 test("kill_command stops only this plugin's rclone copy", function()
-    eq(S.kill_command(opts()), "pkill -f '/mnt/us/extensions/drivesync/bin/rclone copy'")
+    eq(S.kill_command(opts()), "pkill -f '[/]mnt/us/extensions/drivesync/bin/rclone copy'")
 end)
 
 if failed > 0 then print(failed .. " test(s) failed"); os.exit(1) end

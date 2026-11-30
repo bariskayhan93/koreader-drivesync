@@ -21,11 +21,15 @@ end
 function M.build_command(o)
     return table.concat({
         "SSL_CERT_FILE=" .. q(o.cacert),
+        "GOGC=50 nice -n 10",                -- the Kindle has 512 MB and one core: stay light
         q(o.rclone), "copy", q(o.remote), q(o.dest),
+        "--transfers 1 --checkers 2",
         "--config", q(o.config),
         "--drive-export-formats epub,pdf",
         "--log-file", q(o.log),
         "--log-level INFO",
+        -- /mnt/us is FAT: encode the characters it refuses, so one odd name can not fail each sync
+        "--local-encoding Slash,LtGt,DoubleQuote,Colon,Question,Asterisk,Pipe,BackSlash,Ctl,RightSpace,RightPeriod,InvalidUtf8,Dot",
     }, " ")
 end
 
@@ -49,7 +53,7 @@ end
 -- Known failures, checked in this order before the generic message.
 local FAILURES = {
     { "x509:",           "Sync failed: check the Kindle clock" },
-    { "invalid_grant",   "Sync failed: Google login expired — run rclone config again" },
+    { "invalid_grant",   "Sync failed: Drive key not accepted — check the Kindle clock, or make a new key" },
     { "dial tcp",        "Sync failed: no internet" },
 }
 
@@ -65,8 +69,10 @@ function M.summary(exit_code, log_text)
         if c.updated > 0 then text = text .. ", " .. c.updated .. " updated" end
         return text
     end
-    if exit_code == 3 or log_text:find("directory not found", 1, true) then
-        return "No Drive folder 'Kindle'"
+    -- exit 3 / "directory not found": path lookup; 404 "notFound": root_folder_id not shared or deleted
+    if exit_code == 3 or log_text:find("directory not found", 1, true)
+        or log_text:find("notFound", 1, true) then
+        return "No Drive folder 'Kindle' — check that it is shared with kindle-reader"
     end
     for _, f in ipairs(FAILURES) do
         if log_text:find(f[1], 1, true) then return f[2] end
@@ -88,7 +94,9 @@ end
 
 -- Stops an rclone that this plugin started, after the owner cancels the sync.
 function M.kill_command(o)
-    return "pkill -f " .. q(o.rclone .. " copy")
+    -- "[/]mnt..." matches rclone's command line but not the "sh -c" line that runs pkill itself
+    local p = o.rclone .. " copy"
+    return "pkill -f " .. q("[" .. p:sub(1, 1) .. "]" .. p:sub(2))
 end
 
 return M
