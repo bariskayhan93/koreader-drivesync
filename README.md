@@ -55,6 +55,14 @@ sharing the folder.
 
 Without SSH, run the same `tar` copy with any other way to reach `/mnt/us`.
 
+## A gesture for Sync now (optional)
+
+The plugin adds the action **Drive sync: sync now** to KOReader's gesture manager. It binds no
+gesture by itself. To use one: Settings (gear) → Taps and gestures → Gesture manager → Multiswipe →
+choose a free multiswipe, for example **down-up**, which was free in the file browser on 2026-11-30 →
+General → **Drive sync: sync now**. KOReader takes all touch input while it runs, so this does not
+change any stock Kindle gesture.
+
 ## On the Kindle
 
 | Path | What |

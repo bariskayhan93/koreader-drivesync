@@ -13,7 +13,12 @@ check() { if eval "$2"; then echo "ok   - $1"; else echo "FAIL - $1"; FAIL=1; fi
 
 mkdir -p "$T/bin" "$T/cache" "$T/us"
 printf '#!/bin/sh\nshift\nexec sh -c "$1"\n' > "$T/bin/ssh"; chmod +x "$T/bin/ssh"
-printf '#!/bin/sh\necho "rclone v1.0-test"\n' > "$T/cache/rclone"
+# a release zip as rclone publishes it: rclone-v<ver>-linux-arm-v7/rclone
+mkdir -p "$T/zip/rclone-v1.76.0-linux-arm-v7"
+printf '#!/bin/sh\necho "rclone v1.0-test"\n' > "$T/zip/rclone-v1.76.0-linux-arm-v7/rclone"
+(cd "$T/zip" && zip -q -r "$T/cache/rclone-v1.76.0-linux-arm-v7.zip" rclone-v1.76.0-linux-arm-v7)
+SUM=$(shasum -a 256 "$T/cache/rclone-v1.76.0-linux-arm-v7.zip" | cut -d' ' -f1)
+export DS_RCLONE_SHA256=$SUM
 echo "-----BEGIN CERTIFICATE-----" > "$T/cache/cacert.pem"
 printf '{\n  "type": "service_account",\n  "client_email": "k@p.iam.gserviceaccount.com"\n}\n' > "$T/sa.json"
 printf '{\n  "type": "authorized_user"\n}\n' > "$T/user.json"
@@ -26,6 +31,13 @@ check "prepare.sh refuses a key that is not a service account" '[ $? -ne 0 ] && 
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID= \
   sh "$ROOT/drivesync/setup/prepare.sh" >"$T/bad2.log" 2>&1
 check "prepare.sh refuses an empty folder id" '[ $? -ne 0 ] && grep -q "DS_FOLDER_ID" "$T/bad2.log"'
+
+# 1b) prepare.sh refuses an rclone zip with a wrong checksum
+DS_RCLONE_SHA256=0000000000000000000000000000000000000000000000000000000000000000 \
+DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \
+  sh "$ROOT/drivesync/setup/prepare.sh" >"$T/bad3.log" 2>&1
+check "prepare.sh refuses an rclone zip with a wrong checksum" '[ $? -ne 0 ] && grep -q "checksum" "$T/bad3.log"'
+check "prepare.sh pins rclone v1.76.0 and its checksum" 'grep -q "^RCLONE_VERSION=v1.76.0$" "$ROOT/drivesync/setup/prepare.sh" && grep -q "090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885" "$ROOT/drivesync/setup/prepare.sh"'
 
 # 2) prepare.sh stages the Kindle layout
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \

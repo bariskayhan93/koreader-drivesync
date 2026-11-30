@@ -26,17 +26,27 @@ if [ -z "$FOLDER" ]; then
   exit 1
 fi
 
+# A fixed rclone release, tested on the Kindle PW3 (5.16.2.1.1). To move to a new release: change both
+# lines (checksum from https://downloads.rclone.org/<version>/SHA256SUMS) and test on the Kindle.
+RCLONE_VERSION=v1.76.0
+RCLONE_SHA256=${DS_RCLONE_SHA256:-090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885}
+ZIP="$CACHE/rclone-$RCLONE_VERSION-linux-arm-v7.zip"
+
 mkdir -p "$CACHE"
 if [ "${DS_OFFLINE:-0}" != 1 ]; then
-  if [ ! -f "$CACHE/rclone" ]; then
-    echo "Downloading rclone for linux-arm-v7 ..."
-    curl -fsSL -o "$CACHE/rclone.zip" https://downloads.rclone.org/rclone-current-linux-arm-v7.zip
-    unzip -o -j -q "$CACHE/rclone.zip" '*/rclone' -d "$CACHE"
-    rm -f "$CACHE/rclone.zip"
+  if [ ! -f "$ZIP" ]; then
+    echo "Downloading rclone $RCLONE_VERSION for linux-arm-v7 ..."
+    curl -fsSL -o "$ZIP" "https://downloads.rclone.org/$RCLONE_VERSION/rclone-$RCLONE_VERSION-linux-arm-v7.zip"
   fi
   echo "Downloading the CA bundle ..."
   curl -fsSL -o "$CACHE/cacert.pem" https://curl.se/ca/cacert.pem
 fi
+if [ "$(shasum -a 256 "$ZIP" 2>/dev/null | cut -d' ' -f1)" != "$RCLONE_SHA256" ]; then
+  echo "$ZIP: wrong checksum (or missing). Delete it and run again." >&2
+  exit 1
+fi
+rm -f "$CACHE/rclone"
+unzip -o -j -q "$ZIP" '*/rclone' -d "$CACHE"
 
 rm -rf "$OUT"
 K="$OUT/extensions/drivesync"

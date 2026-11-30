@@ -2,6 +2,7 @@
 Drive sync: Tools → Drive sync → Sync now copies new files from the Google Drive folder "Kindle"
 to /mnt/us/documents/Downloads/Drive with rclone. rclone runs only during a sync; nothing runs in the background.
 ]]
+local Dispatcher = require("dispatcher")
 local InfoMessage = require("ui/widget/infomessage")
 local NetworkMgr = require("ui/network/manager")
 local TextViewer = require("ui/widget/textviewer")
@@ -17,8 +18,22 @@ local DriveSync = WidgetContainer:extend{
     is_doc_only = false,
 }
 
+-- Adds "Drive sync: sync now" to the gesture manager's action list. It binds no gesture: the owner
+-- chooses one (Settings → Taps and gestures → Gesture manager).
+function DriveSync:onDispatcherRegisterActions()
+    Dispatcher:registerAction("drivesync_sync_now", {
+        category = "none", event = "DriveSyncNow", title = _("Drive sync: sync now"), general = true,
+    })
+end
+
 function DriveSync:init()
+    self:onDispatcherRegisterActions()
     self.ui.menu:registerToMainMenu(self)
+end
+
+function DriveSync:onDriveSyncNow()
+    self:syncNow()
+    return true
 end
 
 function DriveSync:addToMainMenu(menu_items)
