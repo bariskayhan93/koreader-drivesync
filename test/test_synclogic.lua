@@ -21,7 +21,7 @@ local function opts(over)
         config = "/mnt/us/extensions/drivesync/rclone.conf",
         cacert = "/mnt/us/extensions/drivesync/cacert.pem",
         remote = "gdrive:Kindle",
-        dest   = "/mnt/us/documents/Work",
+        dest   = "/mnt/us/documents/Downloads/Drive",
         log    = "/mnt/us/extensions/drivesync/last.log",
     }
     for k, v in pairs(over or {}) do o[k] = v end
@@ -34,7 +34,7 @@ local UPD1 = "2026/11/30 13:00:03 INFO  : plan.epub: Copied (replaced existing)\
 
 test("DEFAULTS has the paths of the spec", function()
     eq(S.DEFAULTS.remote, "gdrive:Kindle")
-    eq(S.DEFAULTS.dest, "/mnt/us/documents/Work")
+    eq(S.DEFAULTS.dest, "/mnt/us/documents/Downloads/Drive")
     eq(S.DEFAULTS.rclone, "/mnt/us/extensions/drivesync/bin/rclone")
     eq(S.DEFAULTS.config, "/mnt/us/extensions/drivesync/rclone.conf")
     eq(S.DEFAULTS.cacert, "/mnt/us/extensions/drivesync/cacert.pem")
@@ -43,7 +43,7 @@ end)
 
 test("build_command copies, never syncs", function()
     local c = S.build_command(opts())
-    has(c, "copy 'gdrive:Kindle' '/mnt/us/documents/Work'")
+    has(c, "copy 'gdrive:Kindle' '/mnt/us/documents/Downloads/Drive'")
     has(c, "--drive-export-formats epub,pdf")
     has(c, "--config '/mnt/us/extensions/drivesync/rclone.conf'")
     has(c, "--log-file '/mnt/us/extensions/drivesync/last.log'")
@@ -93,6 +93,20 @@ end)
 
 test("summary: other failure", function()
     eq(S.summary(7, "anything else"), "Sync failed (code 7) — see last log")
+end)
+
+test("exit_code: Lua 5.1 style raw status", function()
+    eq(S.exit_code(0), 0); eq(S.exit_code(3 * 256), 3)
+end)
+test("exit_code: Lua 5.2 style (ok, how, code)", function()
+    eq(S.exit_code(true, "exit", 0), 0); eq(S.exit_code(nil, "exit", 3), 3)
+end)
+test("exit_code: killed by a signal is a failure", function()
+    eq(S.exit_code(nil, "signal", 9), 128 + 9)
+end)
+
+test("kill_command stops only this plugin's rclone copy", function()
+    eq(S.kill_command(opts()), "pkill -f '/mnt/us/extensions/drivesync/bin/rclone copy'")
 end)
 
 if failed > 0 then print(failed .. " test(s) failed"); os.exit(1) end

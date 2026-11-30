@@ -10,7 +10,7 @@ M.DEFAULTS = {
     cacert = KIT .. "/cacert.pem",
     log    = KIT .. "/last.log",
     remote = "gdrive:Kindle",
-    dest   = "/mnt/us/documents/Work",
+    dest   = "/mnt/us/documents/Downloads/Drive",
 }
 
 local function q(s)
@@ -72,6 +72,23 @@ function M.summary(exit_code, log_text)
         if log_text:find(f[1], 1, true) then return f[2] end
     end
     return "Sync failed (code " .. tostring(exit_code) .. ") — see last log"
+end
+
+-- os.execute returns a raw wait status in Lua 5.1 (code * 256) and (ok, "exit"|"signal", n) with
+-- Lua 5.2 compatibility. Return one exit code; a signal n becomes 128 + n, as in a shell.
+function M.exit_code(a, how, n)
+    if how == "exit" then return n end
+    if how == "signal" then return 128 + n end
+    if type(a) == "number" then
+        if a > 255 then return math.floor(a / 256) end
+        return a
+    end
+    return a and 0 or 1
+end
+
+-- Stops an rclone that this plugin started, after the owner cancels the sync.
+function M.kill_command(o)
+    return "pkill -f " .. q(o.rclone .. " copy")
 end
 
 return M

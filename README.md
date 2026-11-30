@@ -1,12 +1,12 @@
 # Drive sync: send work documents to KOReader through Google Drive
 
 Put a file into the Google Drive folder `Kindle`. On the Kindle, tap **Tools → Drive sync → Sync now**.
-The file arrives in `/mnt/us/documents/Work`. Nothing runs in the background: rclone runs only during
+The file arrives in `/mnt/us/documents/Downloads/Drive`. Nothing runs in the background: rclone runs only during
 the sync, then stops.
 
 ```
 Claude ("send to Kindle") ─┐
-Computer (drag to Drive) ──┼─► Google Drive: Kindle/ ──Sync now──► Kindle: documents/Work/
+Computer (drag to Drive) ──┼─► Google Drive: Kindle/ ──Sync now──► Kindle: documents/Downloads/Drive/
 Phone (Share → Drive)    ──┘
 ```
 
