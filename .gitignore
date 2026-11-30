@@ -4,3 +4,4 @@ rclone.conf
 sa.json
 .superpowers/
 .DS_Store
+.idea/

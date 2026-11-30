@@ -50,8 +50,13 @@ function M.count_changes(log_text)
     }
 end
 
+local NO_FOLDER = "No Drive folder 'Kindle' — check that it is shared with kindle-reader"
+
 -- Known failures, checked in this order before the generic message.
+-- "notFound" is the 404 when root_folder_id is not shared or is deleted.
 local FAILURES = {
+    { "directory not found", NO_FOLDER },
+    { "notFound",        NO_FOLDER },
     { "x509:",           "Sync failed: check the Kindle clock" },
     { "invalid_grant",   "Sync failed: Drive key not accepted — check the Kindle clock, or make a new key" },
     { "dial tcp",        "Sync failed: no internet" },
@@ -69,11 +74,7 @@ function M.summary(exit_code, log_text)
         if c.updated > 0 then text = text .. ", " .. c.updated .. " updated" end
         return text
     end
-    -- exit 3 / "directory not found": path lookup; 404 "notFound": root_folder_id not shared or deleted
-    if exit_code == 3 or log_text:find("directory not found", 1, true)
-        or log_text:find("notFound", 1, true) then
-        return "No Drive folder 'Kindle' — check that it is shared with kindle-reader"
-    end
+    if exit_code == 3 then return NO_FOLDER end   -- rclone: directory not found
     for _, f in ipairs(FAILURES) do
         if log_text:find(f[1], 1, true) then return f[2] end
     end

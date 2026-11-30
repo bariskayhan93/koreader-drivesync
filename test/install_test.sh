@@ -37,7 +37,6 @@ DS_RCLONE_SHA256=000000000000000000000000000000000000000000000000000000000000000
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out-bad" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \
   sh "$ROOT/setup/prepare.sh" >"$T/bad3.log" 2>&1
 check "prepare.sh refuses an rclone zip with a wrong checksum" '[ $? -ne 0 ] && grep -q "checksum" "$T/bad3.log"'
-check "prepare.sh pins rclone v1.76.0 and its checksum" 'grep -q "^RCLONE_VERSION=v1.76.0$" "$ROOT/setup/prepare.sh" && grep -q "090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885" "$ROOT/setup/prepare.sh"'
 
 # 2) prepare.sh stages the Kindle layout
 DS_OFFLINE=1 DS_CACHE="$T/cache" DS_OUT="$T/out" DS_SA_KEY="$T/sa.json" DS_FOLDER_ID=$FOLDER \

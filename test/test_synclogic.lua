@@ -16,14 +16,8 @@ local function has(s, part)
 end
 
 local function opts(over)
-    local o = {
-        rclone = "/mnt/us/extensions/drivesync/bin/rclone",
-        config = "/mnt/us/extensions/drivesync/rclone.conf",
-        cacert = "/mnt/us/extensions/drivesync/cacert.pem",
-        remote = "gdrive:Kindle",
-        dest   = "/mnt/us/documents/downloads",
-        log    = "/mnt/us/extensions/drivesync/last.log",
-    }
+    local o = { remote = "gdrive:Kindle" }
+    for k, v in pairs(S.DEFAULTS) do if o[k] == nil then o[k] = v end end
     for k, v in pairs(over or {}) do o[k] = v end
     return o
 end
