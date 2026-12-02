@@ -84,8 +84,11 @@ function DriveSync:syncNow()
         notify(_("Sync already running"))
         return
     end
-    -- Asks to turn Wi-Fi on when it is off, then calls back.
-    NetworkMgr:runWhenOnline(function() self:runSync() end)
+    if not NetworkMgr:isOnline() then
+        notify(_("Wi-Fi is off — turn it on, then tap Sync now"))
+        return
+    end
+    self:runSync()
 end
 
 function DriveSync:runSync()
